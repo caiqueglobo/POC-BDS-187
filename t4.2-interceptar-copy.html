@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>4.2 Interceptar evento copy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-950 text-slate-100">
+    <div class="min-h-dvh flex">
+        <aside class="w-80 shrink-0 border-r border-white/10 bg-slate-950/60 backdrop-blur">
+            <div class="p-5">
+                <div class="text-xs uppercase tracking-widest text-slate-400">Demos</div>
+                <div class="mt-1 text-lg font-semibold">Mitigação de cópia/captura</div>
+                <p class="mt-3 text-sm text-slate-300 leading-relaxed">
+                    4.2: Intercepta o evento <code class="text-slate-200">copy</code> e executa <code class="text-slate-200">preventDefault()</code>.
+                </p>
+            </div>
+            <nav class="px-3 pb-6 text-sm">
+                <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="index.html">Início</a>
+                <div class="mt-3 space-y-1">
+                    <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.1-bloqueio-selecao.html">4.1 Bloqueio de seleção</a>
+                    <a class="block rounded-lg px-3 py-2 bg-white/10" href="t4.2-interceptar-copy.html">4.2 Interceptar evento copy</a>
+                    <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.3-contextmenu.html">4.3 Desativar menu de contexto</a>
+                    <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.4-bloquear-drag.html">4.4 Bloquear drag-and-drop</a>
+                    <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.5-overlay-imagem.html">4.5 Overlay sobre imagens</a>
+                    <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.6-background-image.html">4.6 background-image em vez de img</a>
+                    <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.7-texto-canvas.html">4.7 Conteúdo renderizado em canvas</a>
+                    <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.8-fragmentacao-dom.html">4.8 Fragmentação no DOM</a>
+                    <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.9-lazy-loading.html">4.9 Lazy loading</a>
+                    <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.10-imagem-canvas.html">4.10 Imagem via canvas</a>
+                    <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.11-blob-urls.html">4.11 Blob URLs</a>
+                    <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.12-watermark.html">4.12 Watermark dinâmica</a>
+                    <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.13-detectar-automacao.html">4.13 Detecção de automação</a>
+                </div>
+            </nav>
+        </aside>
+
+        <main class="flex-1">
+            <header class="border-b border-white/10 bg-slate-950/40">
+                <div class="mx-auto max-w-5xl px-6 py-5">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <div class="text-sm text-slate-400">Técnica 4.2</div>
+                            <h1 class="text-xl font-semibold">Interceptação do evento de cópia</h1>
+                            <p class="mt-2 text-sm text-slate-300">
+                                Ative e tente copiar (Ctrl+C / menu “Copiar”) após selecionar o texto.
+                            </p>
+                        </div>
+                        <a class="text-sm text-slate-300 hover:text-white underline underline-offset-4" href="index.html">Voltar</a>
+                    </div>
+                </div>
+            </header>
+
+            <div class="mx-auto max-w-5xl px-6 py-8 space-y-6">
+                <section class="rounded-2xl border border-white/10 bg-white/5 p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <div class="text-sm text-slate-400">Controle</div>
+                            <div class="mt-1 font-semibold">Bloquear evento <code>copy</code> no documento</div>
+                        </div>
+                        <label class="inline-flex items-center gap-3 select-none">
+                            <input id="toggle" type="checkbox" class="h-5 w-5 accent-sky-400" checked />
+                            <span class="text-sm text-slate-200">Ativado</span>
+                        </label>
+                    </div>
+                    <div id="status" class="mt-4 rounded-xl border border-white/10 bg-slate-900/40 p-4 text-sm text-slate-200">
+                        Selecione um trecho abaixo e pressione <kbd class="rounded bg-white/10 px-1.5 py-0.5 text-xs">Ctrl</kbd>+
+                        <kbd class="rounded bg-white/10 px-1.5 py-0.5 text-xs">C</kbd>.
+                    </div>
+                </section>
+
+                <section class="rounded-2xl border border-white/10 bg-white/5 p-6">
+                    <div class="text-sm text-slate-400">Área de teste</div>
+                    <div class="mt-3 rounded-xl bg-slate-900/40 p-5 leading-relaxed">
+                        <p class="text-slate-200">
+                            Lorem ipsum dolor sit amet consectetur adipisicing elit. Et debitis consequatur amet tempore reiciendis quo adipisci dolore dicta illum esse repudiandae odio laudantium ullam autem, voluptatem laborum maxime, dolorum unde?
+                        </p>
+                        <p class="mt-3 text-slate-300">
+                            Observação: extensões e automações podem ignorar o handler de <code>copy</code>. Desabilitando JS, a
+                            proteção deixa de funcionar.
+                        </p>
+                    </div>
+                </section>
+
+                <section class="rounded-2xl border border-white/10 bg-white/5 p-6">
+                    <div class="text-sm text-slate-400">Snippet</div>
+                    <pre class="mt-3 overflow-auto rounded-xl bg-slate-900/60 p-4 text-xs text-slate-200 border border-white/10"><code>document.addEventListener("copy", (event) =&gt; {
+  event.preventDefault();
+});</code></pre>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const toggle = document.getElementById("toggle");
+        const status = document.getElementById("status");
+        let enabled = true;
+
+        function onCopy(e) {
+            if (!enabled) return;
+            e.preventDefault();
+            status.textContent = "Cópia bloqueada: o evento copy foi interceptado (preventDefault).";
+            status.className =
+                "mt-4 rounded-xl border border-rose-400/30 bg-rose-500/10 p-4 text-sm text-rose-100";
+            window.clearTimeout(onCopy._t);
+            onCopy._t = window.setTimeout(() => {
+                status.textContent =
+                    "Selecione um trecho abaixo e pressione Ctrl+C (ou use o menu “Copiar”).";
+                status.className =
+                    "mt-4 rounded-xl border border-white/10 bg-slate-900/40 p-4 text-sm text-slate-200";
+            }, 1800);
+        }
+
+        document.addEventListener("copy", onCopy);
+
+        function sync() {
+            enabled = toggle.checked;
+            toggle.nextElementSibling.textContent = enabled ? "Ativado" : "Desativado";
+        }
+
+        toggle.addEventListener("change", sync);
+        sync();
+    </script>
+</body>
+
+</html>

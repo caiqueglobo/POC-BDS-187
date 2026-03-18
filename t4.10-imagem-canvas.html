@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>4.10 Imagem via Canvas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-slate-950 text-slate-100">
+    <div class="min-h-dvh flex">
+      <aside class="w-80 shrink-0 border-r border-white/10 bg-slate-950/60 backdrop-blur">
+        <div class="p-5">
+          <div class="text-xs uppercase tracking-widest text-slate-400">Demos</div>
+          <div class="mt-1 text-lg font-semibold">Mitigação de cópia/captura</div>
+          <p class="mt-3 text-sm text-slate-300 leading-relaxed">
+            4.10: Carrega uma imagem e desenha no <code class="text-slate-200">&lt;canvas&gt;</code>.
+          </p>
+        </div>
+        <nav class="px-3 pb-6 text-sm">
+          <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="index.html">Início</a>
+          <div class="mt-3 space-y-1">
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.1-bloqueio-selecao.html">4.1 Bloqueio de seleção</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.2-interceptar-copy.html">4.2 Interceptar evento copy</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.3-contextmenu.html">4.3 Desativar menu de contexto</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.4-bloquear-drag.html">4.4 Bloquear drag-and-drop</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.5-overlay-imagem.html">4.5 Overlay sobre imagens</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.6-background-image.html">4.6 background-image em vez de img</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.7-texto-canvas.html">4.7 Conteúdo em canvas</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.8-fragmentacao-dom.html">4.8 Fragmentação no DOM</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.9-lazy-loading.html">4.9 Lazy loading</a>
+            <a class="block rounded-lg px-3 py-2 bg-white/10" href="t4.10-imagem-canvas.html">4.10 Imagem via canvas</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.11-blob-urls.html">4.11 Blob URLs</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.12-watermark.html">4.12 Watermark dinâmica</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.13-detectar-automacao.html">4.13 Detecção de automação</a>
+          </div>
+        </nav>
+      </aside>
+
+      <main class="flex-1">
+        <header class="border-b border-white/10 bg-slate-950/40">
+          <div class="mx-auto max-w-5xl px-6 py-5">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <div class="text-sm text-slate-400">Técnica 4.10</div>
+                <h1 class="text-xl font-semibold">Renderização de imagens via Canvas</h1>
+                <p class="mt-2 text-sm text-slate-300">
+                  A imagem não aparece como <code>&lt;img src&gt;</code> “final” no layout (só o canvas). Ainda assim, o asset precisa ser baixado.
+                </p>
+              </div>
+              <a class="text-sm text-slate-300 hover:text-white underline underline-offset-4" href="index.html">Voltar</a>
+            </div>
+          </div>
+        </header>
+
+        <div class="mx-auto max-w-5xl px-6 py-8 space-y-6">
+          <section class="rounded-2xl border border-white/10 bg-white/5 p-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div class="text-sm text-slate-400">Controle</div>
+                <div class="mt-1 font-semibold">Desenhar imagem no canvas</div>
+              </div>
+              <button id="draw" class="rounded-lg bg-white/10 px-3 py-2 text-sm hover:bg-white/15 border border-white/10">
+                Desenhar
+              </button>
+            </div>
+            <div class="mt-4 rounded-xl border border-white/10 bg-slate-900/40 p-4 text-sm text-slate-200">
+              Fonte da imagem (CORS ok): <span id="src" class="text-slate-300 break-all"></span>
+            </div>
+          </section>
+
+          <section class="rounded-2xl border border-white/10 bg-white/5 p-6">
+            <div class="text-sm text-slate-400">Área de teste</div>
+            <div class="mt-3 grid gap-4 sm:grid-cols-2">
+              <div class="rounded-xl bg-slate-900/40 p-5">
+                <div class="text-xs uppercase tracking-widest text-slate-400">Canvas</div>
+                <canvas id="canvas" class="mt-2 w-full rounded-xl border border-white/10 bg-slate-950/40"></canvas>
+                <div id="note" class="mt-3 text-xs text-slate-400">
+                  Tente “Salvar imagem como…”: não há elemento <code>&lt;img&gt;</code> visível, mas captura via Network continua possível.
+                </div>
+              </div>
+              <div class="rounded-xl bg-slate-900/40 p-5">
+                <div class="text-xs uppercase tracking-widest text-slate-400">Comparação (img normal)</div>
+                <img
+                  class="mt-2 w-full rounded-xl border border-white/10"
+                  id="img"
+                  alt="Imagem normal"
+                />
+                <div class="mt-3 text-xs text-slate-400">
+                  Este <code>&lt;img&gt;</code> existe só para comparação visual.
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="rounded-2xl border border-white/10 bg-white/5 p-6">
+            <div class="text-sm text-slate-400">Snippet</div>
+            <pre class="mt-3 overflow-auto rounded-xl bg-slate-900/60 p-4 text-xs text-slate-200 border border-white/10"><code>const img = new Image();
+img.src = "/assets/foto.jpg";
+img.onload = () =&gt; ctx.drawImage(img, 0, 0);</code></pre>
+            <p class="mt-3 text-sm text-slate-300 leading-relaxed">
+              Observação: se o canvas ficar “tainted” por CORS, operações como <code>toDataURL()</code> falham — mas extensões ainda podem pegar a URL no Network.
+            </p>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const drawBtn = document.getElementById("draw");
+      const canvas = document.getElementById("canvas");
+      const srcEl = document.getElementById("src");
+      const imgEl = document.getElementById("img");
+
+      const src =
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Example.jpg/640px-Example.jpg";
+      srcEl.textContent = src;
+      imgEl.src = src;
+
+      function draw() {
+        const dpr = window.devicePixelRatio || 1;
+        const width = canvas.clientWidth || 640;
+        const height = Math.round(width * 0.62);
+        canvas.style.height = `${height}px`;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = "rgba(2,6,23,0.6)";
+        ctx.fillRect(0, 0, width, height);
+
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.src = src;
+        img.onload = () => {
+          const scale = Math.max(width / img.width, height / img.height);
+          const w = img.width * scale;
+          const h = img.height * scale;
+          const x = (width - w) / 2;
+          const y = (height - h) / 2;
+          ctx.drawImage(img, x, y, w, h);
+
+          ctx.fillStyle = "rgba(0,0,0,0.35)";
+          ctx.fillRect(0, height - 36, width, 36);
+          ctx.fillStyle = "rgba(255,255,255,0.9)";
+          ctx.font = "12px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas";
+          ctx.fillText("Canvas render — exemplo didático", 12, height - 14);
+        };
+        img.onerror = () => {
+          ctx.fillStyle = "rgba(248,113,113,0.15)";
+          ctx.fillRect(0, 0, width, height);
+          ctx.fillStyle = "rgba(254,226,226,0.9)";
+          ctx.font = "14px ui-sans-serif, system-ui";
+          ctx.fillText("Falha ao carregar imagem (verifique conexão/CORS).", 12, 32);
+        };
+      }
+
+      drawBtn.addEventListener("click", draw);
+      window.addEventListener("resize", () => {
+        window.clearTimeout(draw._t);
+        draw._t = window.setTimeout(draw, 150);
+      });
+
+      draw();
+    </script>
+  </body>
+</html>

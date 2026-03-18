@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>4.3 Desativar menu de contexto</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-slate-950 text-slate-100">
+    <div class="min-h-dvh flex">
+      <aside class="w-80 shrink-0 border-r border-white/10 bg-slate-950/60 backdrop-blur">
+        <div class="p-5">
+          <div class="text-xs uppercase tracking-widest text-slate-400">Demos</div>
+          <div class="mt-1 text-lg font-semibold">Mitigação de cópia/captura</div>
+          <p class="mt-3 text-sm text-slate-300 leading-relaxed">
+            4.3: Bloqueia <code class="text-slate-200">contextmenu</code> em uma área específica.
+          </p>
+        </div>
+        <nav class="px-3 pb-6 text-sm">
+          <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="index.html">Início</a>
+          <div class="mt-3 space-y-1">
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.1-bloqueio-selecao.html">4.1 Bloqueio de seleção</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.2-interceptar-copy.html">4.2 Interceptar evento copy</a>
+            <a class="block rounded-lg px-3 py-2 bg-white/10" href="t4.3-contextmenu.html">4.3 Desativar menu de contexto</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.4-bloquear-drag.html">4.4 Bloquear drag-and-drop</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.5-overlay-imagem.html">4.5 Overlay sobre imagens</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.6-background-image.html">4.6 background-image em vez de img</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.7-texto-canvas.html">4.7 Conteúdo renderizado em canvas</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.8-fragmentacao-dom.html">4.8 Fragmentação no DOM</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.9-lazy-loading.html">4.9 Lazy loading</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.10-imagem-canvas.html">4.10 Imagem via canvas</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.11-blob-urls.html">4.11 Blob URLs</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.12-watermark.html">4.12 Watermark dinâmica</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.13-detectar-automacao.html">4.13 Detecção de automação</a>
+          </div>
+        </nav>
+      </aside>
+
+      <main class="flex-1">
+        <header class="border-b border-white/10 bg-slate-950/40">
+          <div class="mx-auto max-w-5xl px-6 py-5">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <div class="text-sm text-slate-400">Técnica 4.3</div>
+                <h1 class="text-xl font-semibold">Desativação do menu de contexto</h1>
+                <p class="mt-2 text-sm text-slate-300">
+                  Ative e tente clicar com o botão direito dentro da área protegida.
+                </p>
+              </div>
+              <a class="text-sm text-slate-300 hover:text-white underline underline-offset-4" href="index.html">Voltar</a>
+            </div>
+          </div>
+        </header>
+
+        <div class="mx-auto max-w-5xl px-6 py-8 space-y-6">
+          <section class="rounded-2xl border border-white/10 bg-white/5 p-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div class="text-sm text-slate-400">Controle</div>
+                <div class="mt-1 font-semibold">Bloquear clique direito na área protegida</div>
+              </div>
+              <label class="inline-flex items-center gap-3 select-none">
+                <input id="toggle" type="checkbox" class="h-5 w-5 accent-sky-400" checked />
+                <span class="text-sm text-slate-200">Ativado</span>
+              </label>
+            </div>
+            <div id="toast" class="mt-4 hidden rounded-xl border border-amber-400/30 bg-amber-500/10 p-4 text-sm text-amber-100">
+              Menu de contexto bloqueado nesta área.
+            </div>
+          </section>
+
+          <section class="rounded-2xl border border-white/10 bg-white/5 p-6">
+            <div class="text-sm text-slate-400">Área protegida</div>
+            <div
+              id="protected"
+              class="mt-3 rounded-xl border border-white/10 bg-slate-900/40 p-6"
+            >
+              <div class="text-sm text-slate-300">Clique com o botão direito aqui dentro.</div>
+              <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                <div class="rounded-xl bg-slate-950/40 p-4">
+                  <div class="text-xs uppercase tracking-widest text-slate-400">Texto</div>
+                  <div class="mt-2 text-sm text-slate-200 leading-relaxed">
+                    Selecionar e copiar ainda pode ser possível, mas o caminho “rápido” via menu de contexto fica menos
+                    conveniente.
+                  </div>
+                </div>
+                <div class="rounded-xl bg-slate-950/40 p-4">
+                  <div class="text-xs uppercase tracking-widest text-slate-400">Imagem</div>
+                  <img
+                    class="mt-2 w-full rounded-lg border border-white/10"
+                    src="https://placehold.co/600x360/png?text=Imagem+de+exemplo"
+                    alt="Imagem de exemplo"
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="rounded-2xl border border-white/10 bg-white/5 p-6">
+            <div class="text-sm text-slate-400">Snippet</div>
+            <pre class="mt-3 overflow-auto rounded-xl bg-slate-900/60 p-4 text-xs text-slate-200 border border-white/10"><code>element.addEventListener("contextmenu", (event) =&gt; {
+  event.preventDefault();
+});</code></pre>
+            <p class="mt-3 text-sm text-slate-300 leading-relaxed">
+              Impacto: costuma ser percebido como “hostil” ao usuário e pode atrapalhar fluxos legítimos (abrir em nova aba,
+              acessibilidade, ferramentas do navegador etc.).
+            </p>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const toggle = document.getElementById("toggle");
+      const protectedEl = document.getElementById("protected");
+      const toast = document.getElementById("toast");
+      let enabled = true;
+
+      function showToast() {
+        toast.classList.remove("hidden");
+        window.clearTimeout(showToast._t);
+        showToast._t = window.setTimeout(() => toast.classList.add("hidden"), 1200);
+      }
+
+      function onContextMenu(e) {
+        if (!enabled) return;
+        e.preventDefault();
+        showToast();
+      }
+
+      protectedEl.addEventListener("contextmenu", onContextMenu);
+
+      function sync() {
+        enabled = toggle.checked;
+        toggle.nextElementSibling.textContent = enabled ? "Ativado" : "Desativado";
+      }
+
+      toggle.addEventListener("change", sync);
+      sync();
+    </script>
+  </body>
+</html>

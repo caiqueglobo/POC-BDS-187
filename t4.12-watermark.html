@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>4.12 Watermark dinâmica</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      .wm {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.55;
+        mix-blend-mode: overlay;
+      }
+      .wm-grid {
+        width: 200%;
+        height: 200%;
+        transform: translate(-15%, -15%) rotate(-20deg);
+        background-size: 260px 140px;
+        background-repeat: repeat;
+      }
+    </style>
+  </head>
+  <body class="bg-slate-950 text-slate-100">
+    <div class="min-h-dvh flex">
+      <aside class="w-80 shrink-0 border-r border-white/10 bg-slate-950/60 backdrop-blur">
+        <div class="p-5">
+          <div class="text-xs uppercase tracking-widest text-slate-400">Demos</div>
+          <div class="mt-1 text-lg font-semibold">Mitigação de cópia/captura</div>
+          <p class="mt-3 text-sm text-slate-300 leading-relaxed">
+            4.12: Watermark dinâmica (ex.: usuário, data, sessão) sobre a mídia.
+          </p>
+        </div>
+        <nav class="px-3 pb-6 text-sm">
+          <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="index.html">Início</a>
+          <div class="mt-3 space-y-1">
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.1-bloqueio-selecao.html">4.1 Bloqueio de seleção</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.2-interceptar-copy.html">4.2 Interceptar evento copy</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.3-contextmenu.html">4.3 Desativar menu de contexto</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.4-bloquear-drag.html">4.4 Bloquear drag-and-drop</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.5-overlay-imagem.html">4.5 Overlay sobre imagens</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.6-background-image.html">4.6 background-image em vez de img</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.7-texto-canvas.html">4.7 Conteúdo em canvas</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.8-fragmentacao-dom.html">4.8 Fragmentação no DOM</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.9-lazy-loading.html">4.9 Lazy loading</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.10-imagem-canvas.html">4.10 Imagem via canvas</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.11-blob-urls.html">4.11 Blob URLs</a>
+            <a class="block rounded-lg px-3 py-2 bg-white/10" href="t4.12-watermark.html">4.12 Watermark dinâmica</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.13-detectar-automacao.html">4.13 Detecção de automação</a>
+          </div>
+        </nav>
+      </aside>
+
+      <main class="flex-1">
+        <header class="border-b border-white/10 bg-slate-950/40">
+          <div class="mx-auto max-w-5xl px-6 py-5">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <div class="text-sm text-slate-400">Técnica 4.12</div>
+                <h1 class="text-xl font-semibold">Watermark dinâmica em imagens</h1>
+                <p class="mt-2 text-sm text-slate-300">
+                  Não impede download, mas torna vazamentos rastreáveis e reduz reutilização “limpa”.
+                </p>
+              </div>
+              <a class="text-sm text-slate-300 hover:text-white underline underline-offset-4" href="index.html">Voltar</a>
+            </div>
+          </div>
+        </header>
+
+        <div class="mx-auto max-w-5xl px-6 py-8 space-y-6">
+          <section class="rounded-2xl border border-white/10 bg-white/5 p-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div class="text-sm text-slate-400">Controle</div>
+                <div class="mt-1 font-semibold">Editar watermark</div>
+              </div>
+              <label class="inline-flex items-center gap-3 select-none">
+                <input id="toggle" type="checkbox" class="h-5 w-5 accent-sky-400" checked />
+                <span class="text-sm text-slate-200">Ativado</span>
+              </label>
+            </div>
+            <div class="mt-4 grid gap-3 sm:grid-cols-2">
+              <div>
+                <label class="block text-xs uppercase tracking-widest text-slate-400">Texto</label>
+                <input
+                  id="text"
+                  class="mt-2 w-full rounded-lg border border-white/10 bg-slate-950/40 px-3 py-2 text-sm text-slate-100 outline-none focus:border-sky-400/50"
+                  value="© Portal X • user:demo@acme.com • session:ABC123"
+                />
+              </div>
+              <div>
+                <label class="block text-xs uppercase tracking-widest text-slate-400">Opacidade</label>
+                <input id="opacity" type="range" min="0.1" max="0.9" step="0.05" value="0.55" class="mt-4 w-full" />
+              </div>
+            </div>
+          </section>
+
+          <section class="rounded-2xl border border-white/10 bg-white/5 p-6">
+            <div class="text-sm text-slate-400">Área de teste</div>
+            <div class="mt-3 grid gap-4 sm:grid-cols-2">
+              <div class="rounded-xl bg-slate-900/40 p-5">
+                <div class="text-xs uppercase tracking-widest text-slate-400">Imagem com watermark</div>
+                <div id="wrap" class="relative mt-2 overflow-hidden rounded-xl border border-white/10">
+                  <img
+                    class="w-full"
+                    src="https://placehold.co/900x560/png?text=Imagem+de+exemplo"
+                    alt="Imagem com watermark"
+                  />
+                  <div id="wm" class="wm">
+                    <div id="wmGrid" class="wm-grid"></div>
+                  </div>
+                </div>
+                <div class="mt-3 text-xs text-slate-400">
+                  Dica: tire um screenshot para ver como a marca acompanha a mídia.
+                </div>
+              </div>
+              <div class="rounded-xl bg-slate-900/40 p-5">
+                <div class="text-xs uppercase tracking-widest text-slate-400">Notas</div>
+                <ul class="mt-2 space-y-2 text-sm text-slate-200 leading-relaxed">
+                  <li>- A watermark pode ser por CSS (overlay) ou “queimada” no asset (canvas/server).</li>
+                  <li>- Em produção, o texto geralmente vem do backend (usuário/sessão), dificultando remoção.</li>
+                  <li>- Não é bloqueio: é dissuasão + rastreabilidade.</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <section class="rounded-2xl border border-white/10 bg-white/5 p-6">
+            <div class="text-sm text-slate-400">Snippet</div>
+            <pre class="mt-3 overflow-auto rounded-xl bg-slate-900/60 p-4 text-xs text-slate-200 border border-white/10"><code>const watermark = document.createElement("div");
+watermark.innerText = "© Conteúdo protegido";
+document.querySelector(".image-container").appendChild(watermark);</code></pre>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const toggle = document.getElementById("toggle");
+      const text = document.getElementById("text");
+      const opacity = document.getElementById("opacity");
+      const wm = document.getElementById("wm");
+      const wmGrid = document.getElementById("wmGrid");
+
+      function buildBg(t) {
+        const svg = encodeURIComponent(`
+          <svg xmlns="http://www.w3.org/2000/svg" width="260" height="140">
+            <rect width="100%" height="100%" fill="transparent"/>
+            <text x="10" y="70"
+              font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas"
+              font-size="12"
+              fill="rgba(255,255,255,0.55)">${t}</text>
+          </svg>
+        `.trim());
+        return `url("data:image/svg+xml,${svg}")`;
+      }
+
+      function sync() {
+        const on = toggle.checked;
+        toggle.nextElementSibling.textContent = on ? "Ativado" : "Desativado";
+        wm.style.display = on ? "block" : "none";
+        wm.style.opacity = opacity.value;
+        wmGrid.style.backgroundImage = buildBg(text.value);
+      }
+
+      toggle.addEventListener("change", sync);
+      text.addEventListener("input", sync);
+      opacity.addEventListener("input", sync);
+      sync();
+    </script>
+  </body>
+</html>

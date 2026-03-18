@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>4.11 Blob URLs</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-slate-950 text-slate-100">
+    <div class="min-h-dvh flex">
+      <aside class="w-80 shrink-0 border-r border-white/10 bg-slate-950/60 backdrop-blur">
+        <div class="p-5">
+          <div class="text-xs uppercase tracking-widest text-slate-400">Demos</div>
+          <div class="mt-1 text-lg font-semibold">Mitigação de cópia/captura</div>
+          <p class="mt-3 text-sm text-slate-300 leading-relaxed">
+            4.11: Carrega um asset via <code class="text-slate-200">fetch</code> e aplica no DOM como <code class="text-slate-200">blob:</code> URL.
+          </p>
+        </div>
+        <nav class="px-3 pb-6 text-sm">
+          <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="index.html">Início</a>
+          <div class="mt-3 space-y-1">
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.1-bloqueio-selecao.html">4.1 Bloqueio de seleção</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.2-interceptar-copy.html">4.2 Interceptar evento copy</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.3-contextmenu.html">4.3 Desativar menu de contexto</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.4-bloquear-drag.html">4.4 Bloquear drag-and-drop</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.5-overlay-imagem.html">4.5 Overlay sobre imagens</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.6-background-image.html">4.6 background-image em vez de img</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.7-texto-canvas.html">4.7 Conteúdo em canvas</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.8-fragmentacao-dom.html">4.8 Fragmentação no DOM</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.9-lazy-loading.html">4.9 Lazy loading</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.10-imagem-canvas.html">4.10 Imagem via canvas</a>
+            <a class="block rounded-lg px-3 py-2 bg-white/10" href="t4.11-blob-urls.html">4.11 Blob URLs</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.12-watermark.html">4.12 Watermark dinâmica</a>
+            <a class="block rounded-lg px-3 py-2 hover:bg-white/5" href="t4.13-detectar-automacao.html">4.13 Detecção de automação</a>
+          </div>
+        </nav>
+      </aside>
+
+      <main class="flex-1">
+        <header class="border-b border-white/10 bg-slate-950/40">
+          <div class="mx-auto max-w-5xl px-6 py-5">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <div class="text-sm text-slate-400">Técnica 4.11</div>
+                <h1 class="text-xl font-semibold">Uso de Blob URLs</h1>
+                <p class="mt-2 text-sm text-slate-300">
+                  A URL no DOM vira <code>blob:…</code>, o que pode atrapalhar extensões DOM-based que coletam links diretos.
+                </p>
+              </div>
+              <a class="text-sm text-slate-300 hover:text-white underline underline-offset-4" href="index.html">Voltar</a>
+            </div>
+          </div>
+        </header>
+
+        <div class="mx-auto max-w-5xl px-6 py-8 space-y-6">
+          <section class="rounded-2xl border border-white/10 bg-white/5 p-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div class="text-sm text-slate-400">Controle</div>
+                <div class="mt-1 font-semibold">Buscar asset e criar Blob URL</div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="useLocal" class="rounded-lg bg-white/10 px-3 py-2 text-sm hover:bg-white/15 border border-white/10">
+                  Usar fonte local (recomendado)
+                </button>
+                <button id="run" class="rounded-lg bg-white/10 px-3 py-2 text-sm hover:bg-white/15 border border-white/10">
+                  Executar
+                </button>
+              </div>
+            </div>
+            <div class="mt-4 grid gap-3 sm:grid-cols-3">
+              <div class="sm:col-span-2">
+                <label class="block text-xs uppercase tracking-widest text-slate-400">Fonte (URL ou data:)</label>
+                <input
+                  id="srcInput"
+                  class="mt-2 w-full rounded-lg border border-white/10 bg-slate-950/40 px-3 py-2 text-sm text-slate-100 outline-none focus:border-sky-400/50"
+                  placeholder="Cole uma URL aqui (ou deixe a fonte local)"
+                />
+                <div class="mt-2 text-xs text-slate-400">
+                  Dica: a demo falhava com <code>HTTP 429</code> por rate limit em fontes externas. A fonte local evita isso.
+                </div>
+              </div>
+              <div class="rounded-xl border border-white/10 bg-slate-900/40 p-4 text-sm text-slate-200">
+                Fonte atual:
+                <div id="src" class="mt-2 text-xs text-slate-300 break-all"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="rounded-2xl border border-white/10 bg-white/5 p-6">
+            <div class="text-sm text-slate-400">Área de teste</div>
+            <div class="mt-3 grid gap-4 sm:grid-cols-2">
+              <div class="rounded-xl bg-slate-900/40 p-5">
+                <div class="text-xs uppercase tracking-widest text-slate-400">Imagem via Blob</div>
+                <img id="img" class="mt-2 w-full rounded-xl border border-white/10" alt="Imagem carregada via blob url" />
+                <div class="mt-3 rounded-xl border border-white/10 bg-slate-950/40 p-4">
+                  <div class="text-[11px] uppercase tracking-widest text-slate-400">src no DOM</div>
+                  <div id="blobSrc" class="mt-2 text-xs text-slate-200 break-all">(ainda não executou)</div>
+                </div>
+              </div>
+              <div class="rounded-xl bg-slate-900/40 p-5">
+                <div class="text-xs uppercase tracking-widest text-slate-400">Notas</div>
+                <ul class="mt-2 space-y-2 text-sm text-slate-200 leading-relaxed">
+                  <li>- Extensões que monitoram Network ainda veem a URL original.</li>
+                  <li>- Você deve revogar o Blob URL (<code>URL.revokeObjectURL</code>) para evitar leaks.</li>
+                  <li>- Em alguns casos, o download “direto” fica menos óbvio para usuários não técnicos.</li>
+                </ul>
+                <div id="err" class="mt-4 hidden rounded-xl border border-rose-400/30 bg-rose-500/10 p-4 text-sm text-rose-100"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="rounded-2xl border border-white/10 bg-white/5 p-6">
+            <div class="text-sm text-slate-400">Snippet</div>
+            <pre class="mt-3 overflow-auto rounded-xl bg-slate-900/60 p-4 text-xs text-slate-200 border border-white/10"><code>fetch("/assets/foto.jpg")
+  .then(res =&gt; res.blob())
+  .then(blob =&gt; {
+    const url = URL.createObjectURL(blob);
+    img.src = url;
+  });</code></pre>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const run = document.getElementById("run");
+      const useLocal = document.getElementById("useLocal");
+      const img = document.getElementById("img");
+      const blobSrc = document.getElementById("blobSrc");
+      const err = document.getElementById("err");
+      const srcEl = document.getElementById("src");
+      const srcInput = document.getElementById("srcInput");
+
+      function localDataUrl() {
+        const now = new Date();
+        const label = `Blob demo • ${now.toLocaleString()}`;
+        const svg = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="900" height="560">
+            <defs>
+              <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#0b1220"/>
+                <stop offset="1" stop-color="#1f2937"/>
+              </linearGradient>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#g)"/>
+            <rect x="30" y="30" width="840" height="500" rx="22" fill="rgba(255,255,255,0.06)" stroke="rgba(56,189,248,0.35)"/>
+            <text x="60" y="110" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto" font-size="34" fill="rgba(255,255,255,0.92)" font-weight="700">Asset gerado localmente</text>
+            <text x="60" y="165" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas" font-size="18" fill="rgba(226,232,240,0.9)">${label}</text>
+            <text x="60" y="225" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto" font-size="18" fill="rgba(148,163,184,0.95)">
+              A fonte é um data: URL → fetch → blob → blob: URL no DOM.
+            </text>
+          </svg>
+        `.trim();
+        return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      }
+
+      let src = localDataUrl();
+      srcInput.value = "";
+      srcEl.textContent = src;
+
+      let currentBlobUrl = null;
+
+      async function exec() {
+        err.classList.add("hidden");
+        err.textContent = "";
+
+        if (currentBlobUrl) {
+          URL.revokeObjectURL(currentBlobUrl);
+          currentBlobUrl = null;
+        }
+
+        blobSrc.textContent = "Carregando…";
+        try {
+          const requested = (srcInput.value || "").trim();
+          if (requested) src = requested;
+          srcEl.textContent = src;
+
+          const res = await fetch(src, { cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          currentBlobUrl = url;
+          img.src = url;
+          blobSrc.textContent = url;
+        } catch (e) {
+          blobSrc.textContent = "(falhou)";
+          err.textContent = `Falha ao buscar o asset: ${String(e)}`;
+          err.classList.remove("hidden");
+        }
+      }
+
+      run.addEventListener("click", exec);
+      useLocal.addEventListener("click", () => {
+        src = localDataUrl();
+        srcInput.value = "";
+        srcEl.textContent = src;
+        exec();
+      });
+
+      exec();
+    </script>
+  </body>
+</html>
